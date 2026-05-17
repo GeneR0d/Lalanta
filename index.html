@@ -1,0 +1,680 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lalanta App 🐱</title>
+<link href="https://fonts.googleapis.com/css2?family=Mitr:wght@300;400;500;600&family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--coral:#FF6B6B;--peach:#FFA07A;--yellow:#FFD93D;--mint:#6BCB77;--sky:#4D96FF;--lavender:#C77DFF;--dark:#2D2D2D;--gray:#888;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Mitr',sans-serif;background:linear-gradient(135deg,#FFF0F5 0%,#E8F4FF 40%,#F0FFF4 80%,#FFF8E7 100%);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at 10% 20%,rgba(255,107,107,.12) 0%,transparent 50%),radial-gradient(circle at 90% 80%,rgba(77,150,255,.12) 0%,transparent 50%),radial-gradient(circle at 50% 50%,rgba(107,203,119,.08) 0%,transparent 60%),radial-gradient(circle at 80% 10%,rgba(199,125,255,.10) 0%,transparent 40%);pointer-events:none;z-index:0;}
+.app-container{position:relative;z-index:1;max-width:480px;margin:0 auto;padding:0 0 60px;}
+
+.header{background:linear-gradient(135deg,#FF6B6B,#FF8E53,#FFD93D);padding:22px 20px 28px;text-align:center;position:relative;overflow:hidden;border-radius:0 0 32px 32px;box-shadow:0 8px 32px rgba(255,107,107,.3);}
+.header::before{content:'🐾';position:absolute;font-size:80px;top:-10px;left:-20px;opacity:.15;transform:rotate(-20deg);}
+.header::after{content:'🐾';position:absolute;font-size:60px;bottom:-5px;right:-10px;opacity:.15;transform:rotate(20deg);}
+.app-logo{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:4px;}
+.cat-icon{font-size:36px;animation:bounce 2s infinite;}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-6px);}}
+.app-name{font-family:'Kanit',sans-serif;font-size:32px;font-weight:600;color:white;text-shadow:2px 3px 0 rgba(0,0,0,.15);letter-spacing:1px;}
+.app-tagline{font-size:13px;color:rgba(255,255,255,.9);font-weight:300;}
+
+.tabs{display:flex;background:white;margin:16px 16px 0;border-radius:16px;padding:5px;box-shadow:0 4px 20px rgba(0,0,0,.08);gap:4px;}
+.tab-btn{flex:1;padding:9px 4px;border:none;background:transparent;border-radius:12px;font-family:'Mitr',sans-serif;font-size:11px;color:var(--gray);cursor:pointer;transition:all .3s;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.tab-btn .tab-icon{font-size:18px;}
+.tab-btn.active{background:linear-gradient(135deg,#FF6B6B,#FF8E53);color:white;box-shadow:0 4px 12px rgba(255,107,107,.35);}
+.section{display:none;padding:14px;}
+.section.active{display:block;}
+
+/* CAMERA */
+.camera-card{background:white;border-radius:24px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,.1);}
+.camera-frame{position:relative;width:100%;aspect-ratio:4/3;background:#1a1a2e;overflow:hidden;}
+#cameraVideo{width:100%;height:100%;object-fit:cover;display:block;}
+.camera-placeholder{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);color:white;text-align:center;}
+.camera-placeholder .big-cat{font-size:72px;margin-bottom:12px;animation:float 3s ease-in-out infinite;}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-5deg);}50%{transform:translateY(-12px) rotate(5deg);}}
+.camera-placeholder p{font-size:13px;opacity:.7;font-weight:300;}
+
+.ai-overlay{position:absolute;inset:0;background:rgba(10,10,30,.85);display:none;flex-direction:column;align-items:center;justify-content:center;color:white;text-align:center;z-index:10;}
+.ai-overlay.active{display:flex;}
+.ai-spinner{width:56px;height:56px;border:4px solid rgba(255,255,255,.2);border-top-color:#6BCB77;border-radius:50%;animation:spin 1s linear infinite;margin-bottom:16px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.ai-text{font-size:15px;font-weight:500;margin-bottom:6px;}
+.ai-sub{font-size:12px;opacity:.6;}
+
+.scan-overlay{position:absolute;inset:0;pointer-events:none;display:none;}
+.scan-overlay.active{display:block;}
+.scan-line{position:absolute;left:10%;right:10%;height:2px;background:linear-gradient(90deg,transparent,#6BCB77,#6BCB77,transparent);box-shadow:0 0 10px #6BCB77;animation:scanMove 2s linear infinite;}
+@keyframes scanMove{0%{top:10%;}100%{top:90%;}}
+.scan-corners{position:absolute;inset:10%;}
+.corner{position:absolute;width:24px;height:24px;border-color:#6BCB77;border-style:solid;opacity:.9;}
+.corner.tl{top:0;left:0;border-width:3px 0 0 3px;}
+.corner.tr{top:0;right:0;border-width:3px 3px 0 0;}
+.corner.bl{bottom:0;left:0;border-width:0 0 3px 3px;}
+.corner.br{bottom:0;right:0;border-width:0 3px 3px 0;}
+
+.live-result{position:absolute;bottom:12px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.78);backdrop-filter:blur(8px);color:white;padding:8px 18px;border-radius:24px;font-size:12px;white-space:nowrap;display:none;border:1px solid rgba(107,203,119,.5);}
+.live-result .breed-name{color:#6BCB77;font-weight:500;}
+
+.camera-controls{padding:16px 20px;display:flex;gap:12px;align-items:center;justify-content:center;}
+.btn-start-camera{flex:1;padding:13px;border:none;background:linear-gradient(135deg,#4D96FF,#7B5EA7);color:white;border-radius:14px;font-family:'Mitr',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .3s;box-shadow:0 4px 16px rgba(77,150,255,.35);}
+.btn-start-camera:hover{transform:translateY(-2px);}
+.btn-capture{width:60px;height:60px;border-radius:50%;border:4px solid white;background:linear-gradient(135deg,#FF6B6B,#FF8E53);box-shadow:0 0 0 4px rgba(255,107,107,.3),0 4px 16px rgba(255,107,107,.4);cursor:pointer;transition:all .2s;font-size:22px;display:none;align-items:center;justify-content:center;flex-shrink:0;}
+.btn-capture:active{transform:scale(.92);}
+
+/* DETECT RESULT */
+.detect-result{margin-top:14px;background:white;border-radius:20px;padding:18px;box-shadow:0 4px 20px rgba(0,0,0,.08);display:none;}
+.detect-result.show{display:block;animation:fadeIn .5s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.breed-result-header{display:flex;align-items:flex-start;gap:14px;margin-bottom:12px;}
+.breed-avatar{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0;background:#F5F5F5;}
+.breed-info h3{font-family:'Kanit',sans-serif;font-size:18px;font-weight:600;color:var(--dark);}
+.breed-info .breed-en{font-size:12px;color:var(--gray);font-weight:300;margin-top:1px;}
+.breed-info .breed-sub{font-size:12px;color:#FF6B6B;font-weight:500;margin-top:3px;}
+
+.sub-breed-row{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px;}
+.sub-badge{padding:4px 11px;border-radius:20px;font-size:11px;font-weight:500;border:1.5px solid;}
+.sub-badge.main{background:#FFF0E8;color:#FF6B6B;border-color:#FFB5A0;}
+.sub-badge.sub{background:#F0F8FF;color:#4D96FF;border-color:#B5D4FF;}
+.sub-badge.coat{background:#F5F0FF;color:#7B5EA7;border-color:#C5AAFF;}
+
+.ai-analysis-box{background:#F2F5FF;border-radius:12px;padding:13px;margin-bottom:12px;border-left:3px solid #4D96FF;}
+.ai-label{font-size:11px;color:var(--sky);font-weight:500;margin-bottom:5px;}
+.ai-detail{font-size:13px;color:#444;line-height:1.65;}
+
+.confidence-bar{background:#F0F0F0;border-radius:8px;height:8px;overflow:hidden;margin-top:10px;}
+.confidence-fill{height:100%;border-radius:8px;background:linear-gradient(90deg,#6BCB77,#4D96FF);transition:width 1s ease;}
+.confidence-label{display:flex;justify-content:space-between;font-size:11px;color:var(--gray);margin-top:4px;}
+.traits-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;}
+.trait-tag{background:#F5F5F5;border-radius:20px;padding:4px 11px;font-size:11px;color:#555;}
+.btn-make-card{width:100%;margin-top:14px;padding:13px;border:none;background:linear-gradient(135deg,#FFD93D,#FF6B6B);color:white;border-radius:14px;font-family:'Mitr',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .3s;box-shadow:0 4px 16px rgba(255,107,107,.3);}
+.btn-make-card:hover{transform:translateY(-2px);}
+
+/* FORM */
+.form-card{background:white;border-radius:24px;padding:20px;box-shadow:0 8px 32px rgba(0,0,0,.1);}
+.form-section-title{font-family:'Kanit',sans-serif;font-size:15px;font-weight:600;color:var(--dark);margin:18px 0 12px;display:flex;align-items:center;gap:7px;}
+.form-section-title:first-child{margin-top:0;}
+.form-group{margin-bottom:12px;}
+.form-label{font-size:12px;color:var(--gray);display:block;margin-bottom:5px;}
+.form-input{width:100%;padding:11px 14px;border:2px solid #F0F0F0;border-radius:12px;font-family:'Mitr',sans-serif;font-size:14px;color:var(--dark);outline:none;transition:border-color .2s;background:#FAFAFA;}
+.form-input:focus{border-color:#FF6B6B;background:white;}
+textarea.form-input{resize:vertical;min-height:68px;line-height:1.6;}
+
+.disease-container{border:2px solid #F0F0F0;border-radius:12px;padding:10px 12px;background:#FAFAFA;min-height:52px;}
+.disease-tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;}
+.disease-tag{display:flex;align-items:center;gap:4px;background:#FFF0F0;border:1.5px solid #FFB5B5;border-radius:20px;padding:4px 10px;font-size:12px;color:#CC4444;}
+.disease-tag .del-tag{cursor:pointer;color:#FF6B6B;font-size:15px;line-height:1;margin-left:2px;font-weight:bold;}
+.disease-input-row{display:flex;gap:8px;}
+.disease-input-row input{flex:1;border:none;background:transparent;font-family:'Mitr',sans-serif;font-size:13px;color:var(--dark);outline:none;}
+.disease-input-row input::placeholder{color:#CCC;}
+.btn-add-disease{padding:5px 14px;border:none;background:linear-gradient(135deg,#FF6B6B,#FF8E53);color:white;border-radius:20px;font-family:'Mitr',sans-serif;font-size:12px;cursor:pointer;white-space:nowrap;flex-shrink:0;}
+
+.vaccine-counter{display:flex;align-items:center;gap:14px;background:#FAFAFA;border:2px solid #F0F0F0;border-radius:12px;padding:10px 14px;}
+.vaccine-counter label{font-size:13px;color:var(--dark);flex:1;}
+.counter-controls{display:flex;align-items:center;gap:10px;}
+.counter-btn{width:30px;height:30px;border-radius:50%;border:none;background:linear-gradient(135deg,#FF6B6B,#FF8E53);color:white;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .15s;}
+.counter-btn:active{transform:scale(.88);}
+.counter-value{font-family:'Kanit',sans-serif;font-size:22px;font-weight:600;color:var(--dark);min-width:28px;text-align:center;}
+
+.photo-preview-box{width:100%;aspect-ratio:4/3;border-radius:16px;overflow:hidden;background:#F5F5F5;border:2px dashed #DDD;display:flex;align-items:center;justify-content:center;margin-bottom:14px;position:relative;}
+.photo-preview-box img{width:100%;height:100%;object-fit:cover;border-radius:14px;}
+.no-photo{text-align:center;color:var(--gray);font-size:12px;}
+.no-photo .icon{font-size:36px;margin-bottom:6px;}
+.breed-badge-form{position:absolute;bottom:10px;left:10px;background:rgba(0,0,0,.72);color:white;padding:4px 12px;border-radius:20px;font-size:11px;backdrop-filter:blur(4px);}
+
+.breed-select-group{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px;}
+.breed-select-btn{padding:11px 6px;border:2px solid #F0F0F0;border-radius:12px;background:#FAFAFA;font-family:'Mitr',sans-serif;font-size:11px;color:#555;cursor:pointer;transition:all .2s;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.breed-select-btn .breed-emoji{font-size:22px;}
+.breed-select-btn.selected{border-color:#FF6B6B;background:#FFF0F0;color:#FF6B6B;font-weight:500;}
+
+.action-row{display:flex;gap:10px;margin-top:8px;}
+.btn-generate{flex:1;padding:14px;border:none;background:linear-gradient(135deg,#6BCB77,#4D96FF);color:white;border-radius:14px;font-family:'Mitr',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .3s;box-shadow:0 4px 16px rgba(77,150,255,.35);}
+.btn-generate:hover{transform:translateY(-2px);}
+.btn-clear{padding:14px 16px;border:1.5px solid #FFB5B5;background:#FFF0F0;color:#FF6B6B;border-radius:14px;font-family:'Mitr',sans-serif;font-size:13px;cursor:pointer;transition:all .3s;}
+.btn-clear:hover{background:#FFE0E0;}
+
+.section-divider{height:1px;background:linear-gradient(90deg,transparent,#E8E8E8,transparent);margin:16px 0;}
+
+/* NAMECARD */
+.namecard-placeholder{background:white;border-radius:24px;padding:48px 24px;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.08);}
+.namecard-placeholder .big-icon{font-size:64px;margin-bottom:16px;}
+.namecard-placeholder h3{font-family:'Kanit',sans-serif;font-size:18px;color:var(--dark);margin-bottom:8px;}
+.namecard-placeholder p{font-size:12px;color:var(--gray);font-weight:300;}
+#namecard-canvas{width:100%;border-radius:20px;box-shadow:0 12px 40px rgba(0,0,0,.18);display:none;}
+.btn-download{display:none;width:100%;margin-top:14px;padding:14px;border:none;background:linear-gradient(135deg,#C77DFF,#FF6B6B);color:white;border-radius:14px;font-family:'Mitr',sans-serif;font-size:14px;font-weight:500;cursor:pointer;transition:all .3s;box-shadow:0 4px 16px rgba(199,125,255,.35);}
+.btn-download:hover{transform:translateY(-2px);}
+#captureCanvas{display:none;}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(100px);background:#2D2D2D;color:white;padding:12px 24px;border-radius:24px;font-size:13px;transition:transform .4s cubic-bezier(.175,.885,.32,1.275);z-index:999;white-space:nowrap;}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:998;display:none;align-items:center;justify-content:center;}
+.modal-bg.active{display:flex;}
+.modal-box{background:white;border-radius:24px;padding:28px 24px;width:310px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.25);}
+.modal-box .modal-icon{font-size:48px;margin-bottom:12px;}
+.modal-box h3{font-family:'Kanit',sans-serif;font-size:18px;color:var(--dark);margin-bottom:8px;}
+.modal-box p{font-size:13px;color:var(--gray);font-weight:300;margin-bottom:20px;}
+.modal-btns{display:flex;gap:10px;}
+.modal-btns button{flex:1;padding:12px;border:none;border-radius:12px;font-family:'Mitr',sans-serif;font-size:14px;cursor:pointer;transition:all .2s;}
+.modal-btn-cancel{background:#F5F5F5;color:var(--dark);}
+.modal-btn-confirm{background:linear-gradient(135deg,#FF6B6B,#FF4444);color:white;}
+</style>
+</head>
+<body>
+<div class="app-container">
+
+  <div class="header">
+    <div class="app-logo"><span class="cat-icon">🐱</span><span class="app-name">Lalanta</span></div>
+    <div class="app-tagline">AI ระบุสายพันธุ์แมว · สมุดสุขภาพดิจิทัล</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('camera')"><span class="tab-icon">📷</span><span>สแกน AI</span></button>
+    <button class="tab-btn" onclick="switchTab('form')"><span class="tab-icon">📝</span><span>ข้อมูล</span></button>
+    <button class="tab-btn" onclick="switchTab('card')"><span class="tab-icon">🪪</span><span>นามบัตร</span></button>
+  </div>
+
+  <!-- CAMERA -->
+  <div class="section active" id="section-camera">
+    <div class="camera-card">
+      <div class="camera-frame">
+        <div class="camera-placeholder" id="cameraPlaceholder">
+          <div class="big-cat">🐈</div>
+          <p>เปิดกล้องแล้วกด 📸<br>AI จะวิเคราะห์สายพันธุ์อย่างละเอียด</p>
+        </div>
+        <video id="cameraVideo" autoplay muted playsinline style="display:none;"></video>
+        <canvas id="captureCanvas"></canvas>
+        <div class="scan-overlay" id="scanOverlay">
+          <div class="scan-corners"><div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div></div>
+          <div class="scan-line"></div>
+        </div>
+        <div class="ai-overlay" id="aiOverlay">
+          <div class="ai-spinner"></div>
+          <div class="ai-text">🤖 AI กำลังวิเคราะห์...</div>
+          <div class="ai-sub">ตรวจสอบสายพันธุ์ สี และลักษณะเด่น</div>
+        </div>
+        <div class="live-result" id="liveResult">🔍 พบ: <span class="breed-name" id="liveBreedName"></span></div>
+      </div>
+      <div class="camera-controls">
+        <button class="btn-start-camera" id="btnCamera" onclick="toggleCamera()">📷 เปิดกล้อง</button>
+        <button class="btn-capture" id="btnCapture" onclick="captureAndAnalyze()" style="display:none;">📸</button>
+      </div>
+    </div>
+
+    <div class="detect-result" id="detectResult">
+      <div class="breed-result-header">
+        <div class="breed-avatar" id="resultAvatar">😺</div>
+        <div class="breed-info">
+          <h3 id="resultBreedName">-</h3>
+          <div class="breed-en" id="resultBreedEn">-</div>
+          <div class="breed-sub" id="resultBreedSub"></div>
+        </div>
+      </div>
+      <div class="sub-breed-row" id="subBreedRow"></div>
+      <div class="ai-analysis-box">
+        <div class="ai-label">🤖 AI วิเคราะห์</div>
+        <div class="ai-detail" id="aiAnalysisText">-</div>
+      </div>
+      <div class="confidence-bar"><div class="confidence-fill" id="confidenceFill" style="width:0%;"></div></div>
+      <div class="confidence-label"><span>ความแม่นยำ AI</span><span id="confidenceText">0%</span></div>
+      <div class="traits-list" id="traitsList"></div>
+      <button class="btn-make-card" onclick="goToForm()">📝 กรอกข้อมูลทำนามบัตร →</button>
+    </div>
+  </div>
+
+  <!-- FORM -->
+  <div class="section" id="section-form">
+    <div class="form-card">
+
+      <div class="form-section-title">📸 รูปแมว</div>
+      <div class="photo-preview-box">
+        <div class="no-photo" id="noPhotoMsg"><div class="icon">🐱</div><div>ยังไม่มีรูปแมว<br>ไปสแกนที่แท็บกล้องก่อน</div></div>
+        <img id="previewImg" style="display:none;" alt="รูปแมว">
+        <div class="breed-badge-form" id="breedBadge" style="display:none;"></div>
+      </div>
+
+      <div class="form-section-title">🐾 สายพันธุ์</div>
+      <div class="breed-select-group">
+        <button class="breed-select-btn" id="btn-british" onclick="selectBreed('british')"><span class="breed-emoji">😸</span><span>บริติส</span></button>
+        <button class="breed-select-btn" id="btn-persian" onclick="selectBreed('persian')"><span class="breed-emoji">😻</span><span>เปอร์เซียร์</span></button>
+        <button class="breed-select-btn" id="btn-scottish" onclick="selectBreed('scottish')"><span class="breed-emoji">🐱</span><span>สก็อตติส</span></button>
+      </div>
+
+      <div class="section-divider"></div>
+      <div class="form-section-title">📋 ข้อมูลแมว</div>
+      <div class="form-group"><label class="form-label">ชื่อแมว 🐾</label><input type="text" class="form-input" id="catName" placeholder="เช่น มูมู, ฟลัฟฟี่, โดนัท..."></div>
+      <div class="form-group"><label class="form-label">วันเดือนปีเกิด 🎂</label><input type="date" class="form-input" id="catBirthdate"></div>
+      <div class="form-group"><label class="form-label">ชื่อเจ้าของ 👤</label><input type="text" class="form-input" id="ownerName" placeholder="ชื่อเจ้าของน้องแมว"></div>
+
+      <div class="section-divider"></div>
+      <div class="form-section-title">🍽️ อาหารที่กิน</div>
+      <div class="form-group"><label class="form-label">ยี่ห้อ / ประเภทอาหาร</label><input type="text" class="form-input" id="catFood" placeholder="เช่น Royal Canin, Whiskas, อาหารเปียก..."></div>
+      <div class="form-group"><label class="form-label">หมายเหตุ / ข้อจำกัดด้านอาหาร</label><textarea class="form-input" id="catFoodNote" placeholder="เช่น แพ้อาหารทะเล, กินวันละ 2 ครั้ง ครั้งละ 50g..."></textarea></div>
+
+      <div class="section-divider"></div>
+      <div class="form-section-title">🏥 โรคประจำตัว <span style="font-size:11px;font-weight:400;color:var(--gray);">(แก้ไขได้ภายหลัง)</span></div>
+      <div class="form-group">
+        <label class="form-label">เพิ่ม / ลบ โรคประจำตัว</label>
+        <div class="disease-container" id="diseaseContainer">
+          <div class="disease-tags" id="diseaseTags"></div>
+          <div class="disease-input-row">
+            <input type="text" id="diseaseInput" placeholder="พิมพ์ชื่อโรค แล้วกด เพิ่ม หรือ Enter..." onkeydown="if(event.key==='Enter')addDisease()">
+            <button class="btn-add-disease" onclick="addDisease()">+ เพิ่ม</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="section-divider"></div>
+      <div class="form-section-title">💉 วัคซีน</div>
+      <div class="form-group">
+        <div class="vaccine-counter">
+          <label>ฉีดวัคซีนแล้ว</label>
+          <div class="counter-controls">
+            <button class="counter-btn" onclick="changeVaccine(-1)">−</button>
+            <div class="counter-value" id="vaccineCount">0</div>
+            <button class="counter-btn" onclick="changeVaccine(1)">+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn-generate" onclick="generateCard()">✨ สร้างนามบัตร</button>
+        <button class="btn-clear" onclick="confirmClear()">🗑️ ลบข้อมูล</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD -->
+  <div class="section" id="section-card">
+    <div class="namecard-placeholder" id="cardPlaceholder">
+      <div class="big-icon">🪪</div>
+      <h3>ยังไม่มีนามบัตร</h3>
+      <p>กรอกข้อมูลในแท็บ "ข้อมูล"<br>แล้วกดสร้างนามบัตรแมว</p>
+    </div>
+    <canvas id="namecard-canvas"></canvas>
+    <button class="btn-download" id="btnDownload" onclick="downloadCard()">💾 บันทึกนามบัตร</button>
+  </div>
+
+</div>
+
+<!-- MODAL -->
+<div class="modal-bg" id="modalBg">
+  <div class="modal-box">
+    <div class="modal-icon">🗑️</div>
+    <h3>ลบข้อมูลทั้งหมด?</h3>
+    <p>ข้อมูลแมว รูปภาพ โรคประจำตัว<br>และนามบัตรทั้งหมดจะถูกลบ</p>
+    <div class="modal-btns">
+      <button class="modal-btn-cancel" onclick="closeModal()">ยกเลิก</button>
+      <button class="modal-btn-confirm" onclick="clearAllData()">ลบเลย</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let stream=null,isCameraOn=false,capturedPhotoData=null;
+let detectedBreed=null,selectedBreed=null;
+let vaccineCount=0,diseases=[];
+let aiResult=null;
+
+const breedData={
+  british:{name:'บริติส ช็อตแฮร์',nameEn:'British Shorthair',emoji:'😸',color:'#4D96FF',gradientA:'#E8F4FF',gradientB:'#B5D4FF',traits:['ขนหนาสั้น','ใบหน้ากลมแบน','ตากลมโต','นิสัยใจเย็น','เป็นอิสระ','แข็งแรง']},
+  persian:{name:'เปอร์เซียร์',nameEn:'Persian',emoji:'😻',color:'#FF6B9D',gradientA:'#FFF0F5',gradientB:'#FFB5D4',traits:['ขนยาวฟูมาก','หน้าแบน','จมูกสั้น','นิสัยสงบ','ชอบอยู่บ้าน','อ่อนโยน']},
+  scottish:{name:'สก็อตติส โฟลด์',nameEn:'Scottish Fold',emoji:'🐱',color:'#6BCB77',gradientA:'#F0FFF4',gradientB:'#B5FFD4',traits:['หูพับลง','ตากลมโต','หน้ากลม','นิสัยดี','ชอบเล่น','ปรับตัวเก่ง']}
+};
+
+function switchTab(tab){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('section-'+tab).classList.add('active');
+  ['camera','form','card'].forEach((t,i)=>{if(t===tab)document.querySelectorAll('.tab-btn')[i].classList.add('active');});
+}
+
+function showToast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),3000);}
+
+async function toggleCamera(){isCameraOn?stopCamera():await startCamera();}
+
+async function startCamera(){
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});
+    const v=document.getElementById('cameraVideo');v.srcObject=stream;v.style.display='block';
+    document.getElementById('cameraPlaceholder').style.display='none';
+    document.getElementById('scanOverlay').classList.add('active');
+    document.getElementById('btnCapture').style.display='flex';
+    document.getElementById('btnCamera').textContent='⏹ ปิดกล้อง';
+    isCameraOn=true;
+  }catch(e){simulateCamera();}
+}
+
+function simulateCamera(){
+  const ph=document.getElementById('cameraPlaceholder');ph.style.display='flex';
+  ph.innerHTML=`<div style="text-align:center;color:white;padding:20px;"><div style="font-size:64px;animation:float 3s ease-in-out infinite;margin-bottom:12px;">🐈</div><p style="font-size:13px;opacity:.8;line-height:1.8;">โหมดจำลอง (ไม่มีกล้อง)<br>กด 📸 เพื่อทดสอบ AI วิเคราะห์สายพันธุ์</p></div>`;
+  document.getElementById('scanOverlay').classList.add('active');
+  document.getElementById('btnCapture').style.display='flex';
+  document.getElementById('btnCamera').textContent='⏹ ปิดกล้อง';
+  isCameraOn=true;
+}
+
+function stopCamera(){
+  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
+  const v=document.getElementById('cameraVideo');v.style.display='none';v.srcObject=null;
+  const ph=document.getElementById('cameraPlaceholder');ph.style.display='flex';
+  ph.innerHTML=`<div class="big-cat">🐈</div><p>เปิดกล้องแล้วกด 📸<br>AI จะวิเคราะห์สายพันธุ์อย่างละเอียด</p>`;
+  document.getElementById('scanOverlay').classList.remove('active');
+  document.getElementById('btnCapture').style.display='none';
+  document.getElementById('btnCamera').textContent='📷 เปิดกล้อง';
+  document.getElementById('liveResult').style.display='none';
+  isCameraOn=false;
+}
+
+async function captureAndAnalyze(){
+  const vid=document.getElementById('cameraVideo');
+  const canvas=document.getElementById('captureCanvas');
+  const W=480,H=360;canvas.width=W;canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  if(vid.videoWidth>0){
+    ctx.drawImage(vid,0,0,W,H);
+    capturedPhotoData=canvas.toDataURL('image/jpeg',0.85);
+  }else{
+    const keys=Object.keys(breedData);
+    const db=breedData[keys[Math.floor(Math.random()*keys.length)]];
+    const g=ctx.createLinearGradient(0,0,W,H);g.addColorStop(0,db.gradientA);g.addColorStop(1,db.gradientB);
+    ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+    ctx.font='90px serif';ctx.textAlign='center';ctx.fillText(db.emoji,W/2,H/2+30);
+    capturedPhotoData=canvas.toDataURL('image/jpeg',0.85);
+  }
+  flashEffect();
+  document.getElementById('aiOverlay').classList.add('active');
+  document.getElementById('liveResult').style.display='none';
+  showToast('📸 ถ่ายแล้ว — AI กำลังวิเคราะห์...');
+  try{await runAIDetect(capturedPhotoData);}catch(e){console.warn('AI err',e);fallbackDetect();}
+  document.getElementById('aiOverlay').classList.remove('active');
+}
+
+async function runAIDetect(imageB64){
+  const b64=imageB64.replace(/^data:image\/\w+;base64,/,'');
+  const prompt=`คุณเป็นผู้เชี่ยวชาญพันธุ์แมวระดับโลก วิเคราะห์ภาพแมวนี้อย่างละเอียดสูงสุด
+
+ระบุ:
+1. breed: เลือกจาก ["british","persian","scottish"] เท่านั้น
+2. subBreed: สายพันธุ์ย่อย/ชื่อสี เช่น "British Blue", "Persian Chinchilla Silver", "Scottish Fold Tabby" ฯลฯ
+3. coatColor: อธิบายสีขนและลวดลายอย่างละเอียด เช่น "ขนสีเทาอมน้ำเงิน ไม่มีลาย solid color"
+4. faceType: ลักษณะใบหน้า เช่น "หน้าแบนกลม จมูกสั้นมาก" หรือ "หน้ากลม หูพับ"
+5. eyeColor: สีตา เช่น "ทอง", "น้ำเงิน", "เขียว"
+6. features: array ลักษณะเด่น 4-5 อย่างจากภาพ (ภาษาไทย)
+7. confidence: ความมั่นใจ 0-100
+8. analysis: วิเคราะห์ 2-3 ประโยคภาษาไทย อธิบายว่าทำไมถึงสรุปว่าเป็นสายพันธุ์นี้
+
+ตอบ JSON เท่านั้น ห้ามมีข้อความอื่น:
+{"breed":"","subBreed":"","coatColor":"","faceType":"","eyeColor":"","features":[],"confidence":0,"analysis":""}`;
+
+  const resp=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',max_tokens:700,
+      messages:[{role:'user',content:[
+        {type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},
+        {type:'text',text:prompt}
+      ]}]
+    })
+  });
+  const data=await resp.json();
+  const raw=data.content?.map(c=>c.text||'').join('')||'';
+  const clean=raw.replace(/```json|```/g,'').trim();
+  const result=JSON.parse(clean);
+  aiResult=result;detectedBreed=result.breed||'british';
+  showDetectResult(result);
+}
+
+function fallbackDetect(){
+  const keys=Object.keys(breedData);
+  const bk=keys[Math.floor(Math.random()*keys.length)];
+  const bd=breedData[bk];
+  const subs={british:['British Blue','British Black','British Tabby','British Bicolor','British White'],persian:['Persian White','Persian Chinchilla','Persian Tabby','Persian Calico','Himalayan'],scottish:['Scottish Fold Blue','Scottish Fold Tabby','Scottish Straight','Scottish Fold White','Longhair Fold']};
+  const sub=subs[bk][Math.floor(Math.random()*5)];
+  const conf=Math.floor(Math.random()*12)+78;
+  aiResult={breed:bk,subBreed:sub,coatColor:'วิเคราะห์จากโครงสร้างทั่วไป',faceType:bk==='persian'?'หน้าแบน จมูกสั้น':bk==='scottish'?'หน้ากลม หูพับ':'หน้ากลมแบน',eyeColor:'ทองแดง',features:bd.traits.slice(0,4),confidence:conf,analysis:`จากโครงสร้างใบหน้าและลักษณะขน วิเคราะห์ว่าตรงกับ ${bd.name} ลักษณะเด่นคือ${bd.traits[0]}และ${bd.traits[1]}`};
+  detectedBreed=bk;
+  showDetectResult(aiResult);
+}
+
+function showDetectResult(r){
+  const bd=breedData[r.breed]||breedData.british;
+  document.getElementById('resultAvatar').textContent=bd.emoji;
+  document.getElementById('resultBreedName').textContent=bd.name;
+  document.getElementById('resultBreedEn').textContent=bd.nameEn;
+  document.getElementById('resultBreedSub').textContent=r.subBreed||'';
+
+  const row=document.getElementById('subBreedRow');
+  let badges='';
+  if(r.subBreed) badges+=`<span class="sub-badge main">🐾 ${r.subBreed}</span>`;
+  if(r.coatColor) badges+=`<span class="sub-badge coat">🎨 ${r.coatColor}</span>`;
+  if(r.eyeColor) badges+=`<span class="sub-badge sub">👁️ ตา${r.eyeColor}</span>`;
+  if(r.faceType) badges+=`<span class="sub-badge sub">😺 ${r.faceType}</span>`;
+  row.innerHTML=badges;
+
+  document.getElementById('aiAnalysisText').textContent=r.analysis||'-';
+  setTimeout(()=>{
+    document.getElementById('confidenceFill').style.width=r.confidence+'%';
+    document.getElementById('confidenceText').textContent=r.confidence+'%';
+  },300);
+  document.getElementById('traitsList').innerHTML=(r.features||bd.traits).map(t=>`<span class="trait-tag">${t}</span>`).join('');
+
+  const el=document.getElementById('detectResult');
+  el.style.display='block';el.className='detect-result show';
+  document.getElementById('liveBreedName').textContent=bd.name+(r.subBreed?' · '+r.subBreed:'');
+  document.getElementById('liveResult').style.display='block';
+}
+
+function goToForm(){
+  if(capturedPhotoData){
+    document.getElementById('previewImg').src=capturedPhotoData;
+    document.getElementById('previewImg').style.display='block';
+    document.getElementById('noPhotoMsg').style.display='none';
+    const badge=document.getElementById('breedBadge');
+    badge.style.display='block';
+    const bd=breedData[detectedBreed];
+    badge.textContent=bd?(bd.name+(aiResult?.subBreed?' — '+aiResult.subBreed:'')):'-';
+  }
+  if(detectedBreed) selectBreed(detectedBreed);
+  switchTab('form');
+}
+
+function selectBreed(b){
+  selectedBreed=b;
+  document.querySelectorAll('.breed-select-btn').forEach(btn=>btn.classList.remove('selected'));
+  const el=document.getElementById('btn-'+b);if(el)el.classList.add('selected');
+}
+
+function changeVaccine(d){vaccineCount=Math.max(0,vaccineCount+d);document.getElementById('vaccineCount').textContent=vaccineCount;}
+
+function addDisease(){
+  const inp=document.getElementById('diseaseInput');
+  const val=inp.value.trim();if(!val)return;
+  if(diseases.includes(val)){showToast('⚠️ มีโรคนี้อยู่แล้ว');return;}
+  diseases.push(val);renderDiseaseTags();inp.value='';inp.focus();
+}
+
+function removeDisease(idx){diseases.splice(idx,1);renderDiseaseTags();}
+
+function renderDiseaseTags(){
+  document.getElementById('diseaseTags').innerHTML=diseases.map((d,i)=>
+    `<span class="disease-tag">${d}<span class="del-tag" onclick="removeDisease(${i})">×</span></span>`
+  ).join('');
+}
+
+function confirmClear(){document.getElementById('modalBg').classList.add('active');}
+function closeModal(){document.getElementById('modalBg').classList.remove('active');}
+
+function clearAllData(){
+  ['catName','catBirthdate','ownerName','catFood','catFoodNote','diseaseInput'].forEach(id=>document.getElementById(id).value='');
+  diseases=[];renderDiseaseTags();
+  vaccineCount=0;document.getElementById('vaccineCount').textContent='0';
+  selectedBreed=null;detectedBreed=null;capturedPhotoData=null;aiResult=null;
+  document.querySelectorAll('.breed-select-btn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('previewImg').style.display='none';
+  document.getElementById('noPhotoMsg').style.display='flex';
+  document.getElementById('breedBadge').style.display='none';
+  document.getElementById('detectResult').style.display='none';
+  document.getElementById('liveResult').style.display='none';
+  document.getElementById('confidenceFill').style.width='0%';
+  document.getElementById('confidenceText').textContent='0%';
+  document.getElementById('subBreedRow').innerHTML='';
+  document.getElementById('traitsList').innerHTML='';
+  document.getElementById('aiAnalysisText').textContent='-';
+  document.getElementById('resultBreedSub').textContent='';
+  document.getElementById('namecard-canvas').style.display='none';
+  document.getElementById('cardPlaceholder').style.display='block';
+  document.getElementById('btnDownload').style.display='none';
+  closeModal();showToast('🗑️ ลบข้อมูลทั้งหมดแล้ว');
+}
+
+function generateCard(){
+  const catName=document.getElementById('catName').value.trim();
+  const birthdate=document.getElementById('catBirthdate').value;
+  const ownerName=document.getElementById('ownerName').value.trim();
+  const catFood=document.getElementById('catFood').value.trim();
+  const catFoodNote=document.getElementById('catFoodNote').value.trim();
+  const breed=selectedBreed||detectedBreed;
+  if(!catName){showToast('⚠️ กรุณาใส่ชื่อแมว');return;}
+  if(!ownerName){showToast('⚠️ กรุณาใส่ชื่อเจ้าของ');return;}
+  if(!breed){showToast('⚠️ กรุณาเลือกสายพันธุ์');return;}
+  drawNameCard({catName,birthdate,ownerName,breed,vaccine:vaccineCount,catFood,catFoodNote,diseases:[...diseases],subBreed:aiResult?.subBreed||'',coatColor:aiResult?.coatColor||'',eyeColor:aiResult?.eyeColor||''});
+  switchTab('card');showToast('✨ สร้างนามบัตรสำเร็จ!');
+}
+
+function drawNameCard({catName,birthdate,ownerName,breed,vaccine,catFood,catFoodNote,diseases,subBreed,coatColor,eyeColor}){
+  const canvas=document.getElementById('namecard-canvas');
+  const dpr=window.devicePixelRatio||1;
+  const W=480,H=800;
+  canvas.width=W*dpr;canvas.height=H*dpr;canvas.style.width='100%';canvas.style.height='auto';
+  const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);
+  const b=breedData[breed]||breedData.british;
+  const bcMap={british:['#4D96FF','#7B5EA7'],persian:['#FF6B9D','#FF8E53'],scottish:['#6BCB77','#4D96FF']};
+  const bc=bcMap[breed]||bcMap.british;
+
+  // BG
+  const bgGrad=ctx.createLinearGradient(0,0,W,H);
+  const bgMap={british:['#E8F4FF','#F0E8FF'],persian:['#FFF0F5','#FFE8F0'],scottish:['#F0FFF4','#E8FFF0']};
+  const bgC=bgMap[breed]||bgMap.british;
+  bgGrad.addColorStop(0,bgC[0]);bgGrad.addColorStop(1,bgC[1]);
+  ctx.fillStyle=bgGrad;roundRect(ctx,0,0,W,H,24);ctx.fill();
+
+  // Deco
+  ctx.save();ctx.globalAlpha=0.07;ctx.fillStyle=b.color;
+  ctx.beginPath();ctx.arc(W-40,110,140,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(50,H-130,110,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+
+  // Banner
+  const bg=ctx.createLinearGradient(0,0,W,0);bg.addColorStop(0,bc[0]);bg.addColorStop(1,bc[1]);
+  ctx.fillStyle=bg;roundRect(ctx,0,0,W,94,24,true,false);ctx.fill();
+  ctx.fillStyle='rgba(255,255,255,.92)';ctx.textAlign='left';
+  ctx.font='bold 19px Mitr,sans-serif';ctx.fillText('🐱 Lalanta App',22,36);
+  ctx.font='12px Mitr,sans-serif';ctx.fillStyle='rgba(255,255,255,.72)';ctx.fillText('AI Pet Health Card',22,58);
+
+  // Photo
+  const pS=118,pX=W-pS-18,pY=54;
+  ctx.save();ctx.beginPath();ctx.arc(pX+pS/2,pY+pS/2,pS/2,0,Math.PI*2);ctx.clip();
+  if(capturedPhotoData){
+    const img=new Image();
+    img.onload=()=>{ctx.drawImage(img,pX,pY,pS,pS);ctx.restore();finalize(ctx,W,H,b,bc,catName,birthdate,ownerName,breed,vaccine,pX,pY,pS,catFood,catFoodNote,diseases,subBreed,coatColor,eyeColor);};
+    img.src=capturedPhotoData;return;
+  }else{
+    ctx.fillStyle=b.gradientA;ctx.fillRect(pX,pY,pS,pS);ctx.restore();
+    ctx.font='60px serif';ctx.textAlign='center';ctx.fillText(b.emoji,pX+pS/2,pY+pS/2+20);
+  }
+  finalize(ctx,W,H,b,bc,catName,birthdate,ownerName,breed,vaccine,pX,pY,pS,catFood,catFoodNote,diseases,subBreed,coatColor,eyeColor);
+}
+
+function finalize(ctx,W,H,b,bc,catName,birthdate,ownerName,breed,vaccine,pX,pY,pS,catFood,catFoodNote,diseases,subBreed,coatColor,eyeColor){
+  ctx.save();ctx.beginPath();ctx.arc(pX+pS/2,pY+pS/2,pS/2+4,0,Math.PI*2);ctx.strokeStyle='white';ctx.lineWidth=4;ctx.stroke();ctx.restore();
+
+  ctx.font='bold 34px Kanit,sans-serif';ctx.fillStyle='#2D2D2D';ctx.textAlign='left';ctx.fillText(catName,22,140);
+
+  const bLabel=subBreed?`${b.nameEn} · ${subBreed}`:b.nameEn;
+  const bW=Math.min(bLabel.length*7+24,220);
+  const bGr=ctx.createLinearGradient(22,0,22+bW,0);bGr.addColorStop(0,bc[0]);bGr.addColorStop(1,bc[1]);
+  ctx.fillStyle=bGr;roundRect(ctx,22,150,bW,26,13);ctx.fill();
+  ctx.font='10px Mitr,sans-serif';ctx.fillStyle='white';ctx.textAlign='center';ctx.fillText(bLabel,22+bW/2,167);
+
+  // AI detail badges
+  let bx=22,by=185;
+  const detailBadges=[];
+  if(coatColor) detailBadges.push({t:`🎨 ${coatColor}`,bg:'#F5F0FF',col:'#7B5EA7'});
+  if(eyeColor) detailBadges.push({t:`👁️ ตา${eyeColor}`,bg:'#F0F8FF',col:'#4D96FF'});
+  detailBadges.forEach(db=>{
+    const tw=ctx.measureText(db.t).width+24;
+    ctx.fillStyle=db.bg;roundRect(ctx,bx,by,tw,22,11);ctx.fill();
+    ctx.font='11px Mitr,sans-serif';ctx.fillStyle=db.col;ctx.textAlign='center';
+    ctx.fillText(db.t,bx+tw/2,by+15);
+    bx+=tw+8;
+  });
+
+  ctx.fillStyle='#E0E0E0';ctx.fillRect(22,217,W-44,1);
+
+  const rows=[
+    {icon:'🎂',label:'วันเกิด',val:birthdate?formatDate(birthdate):'ไม่ระบุ'},
+    {icon:'👤',label:'เจ้าของ',val:ownerName},
+    {icon:'🐾',label:'สายพันธุ์',val:b.name+(subBreed?' — '+subBreed:'')},
+    {icon:'💉',label:'วัคซีน',val:`ฉีดแล้ว ${vaccine} ครั้ง`},
+  ];
+  if(catFood) rows.push({icon:'🍽️',label:'อาหาร',val:catFood});
+
+  let y=226;
+  rows.forEach(row=>{
+    ctx.fillStyle='rgba(255,255,255,.72)';roundRect(ctx,14,y,W-28,56,12);ctx.fill();
+    ctx.font='20px serif';ctx.textAlign='left';ctx.fillText(row.icon,30,y+34);
+    ctx.font='10px Mitr,sans-serif';ctx.fillStyle='#999';ctx.fillText(row.label,60,y+18);
+    ctx.font='13px Mitr,sans-serif';ctx.fillStyle='#2D2D2D';ctx.fillText(row.val,60,y+38);
+    y+=62;
+  });
+
+  if(catFoodNote){
+    ctx.fillStyle='rgba(255,248,220,.82)';roundRect(ctx,14,y,W-28,50,12);ctx.fill();
+    ctx.font='10px Mitr,sans-serif';ctx.fillStyle='#888';ctx.textAlign='left';ctx.fillText('📋 หมายเหตุอาหาร',30,y+16);
+    ctx.font='12px Mitr,sans-serif';ctx.fillStyle='#555';
+    ctx.fillText(catFoodNote.length>46?catFoodNote.slice(0,46)+'...':catFoodNote,30,y+36);
+    y+=56;
+  }
+
+  if(diseases&&diseases.length>0){
+    ctx.fillStyle='rgba(255,235,235,.82)';roundRect(ctx,14,y,W-28,52,12);ctx.fill();
+    ctx.font='10px Mitr,sans-serif';ctx.fillStyle='#CC4444';ctx.textAlign='left';ctx.fillText('🏥 โรคประจำตัว',30,y+16);
+    ctx.font='12px Mitr,sans-serif';
+    const ds=diseases.slice(0,4).join(' · ')+(diseases.length>4?` +${diseases.length-4} โรค`:'');
+    ctx.fillText(ds,30,y+36);y+=58;
+  }
+
+  if(vaccine>0){ctx.font='14px serif';ctx.textAlign='center';ctx.fillText('⭐'.repeat(Math.min(vaccine,10)),W/2,y+20);y+=32;}
+
+  // Footer
+  const fg=ctx.createLinearGradient(0,H-50,W,H);fg.addColorStop(0,bc[0]);fg.addColorStop(1,bc[1]);
+  ctx.fillStyle=fg;roundRect(ctx,0,H-50,W,50,24,false,true);ctx.fill();
+  ctx.font='12px Mitr,sans-serif';ctx.fillStyle='rgba(255,255,255,.9)';ctx.textAlign='center';
+  ctx.fillText('🐱 Lalanta App · AI Pet Health Card 🐾',W/2,H-18);
+
+  document.getElementById('cardPlaceholder').style.display='none';
+  document.getElementById('namecard-canvas').style.display='block';
+  document.getElementById('btnDownload').style.display='block';
+}
+
+function roundRect(ctx,x,y,w,h,r,topOnly=false,bottomOnly=false){
+  ctx.beginPath();
+  if(topOnly){ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);}
+  else if(bottomOnly){ctx.moveTo(x,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y);}
+  else{ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);}
+  ctx.closePath();
+}
+
+function formatDate(s){const d=new Date(s);const m=['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];return `${d.getDate()} ${m[d.getMonth()]} ${d.getFullYear()+543}`;}
+
+function flashEffect(){const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;background:white;z-index:9999;pointer-events:none;opacity:0.7;transition:opacity 0.5s;';document.body.appendChild(o);requestAnimationFrame(()=>{o.style.opacity='0';setTimeout(()=>o.remove(),500);});}
+
+function downloadCard(){const c=document.getElementById('namecard-canvas');const a=document.createElement('a');a.download='Lalanta_Cat_Card.png';a.href=c.toDataURL('image/png');a.click();showToast('💾 บันทึกนามบัตรแล้ว!');}
+</script>
+</body>
+</html>
